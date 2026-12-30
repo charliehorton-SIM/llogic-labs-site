@@ -838,6 +838,29 @@ const COLIMG={5:eyeSvg(),6:speedSvg(),7:simThumb(SIMS.constb),8:simThumb(SIMS.ac
 const COLSIM={8:"act",12:"sail",18:"prio",9:"narrow",10:"tss",7:"constb",13:"over",14:"head",15:"cross",16:"cross",17:"cross"},COLSC={21:1,22:1,23:1,25:1};
 COLREGS.forEach(x=>{const r=/^Rule (\d+)/.exec(x.t),a=/^Annex (IV|III)/.exec(x.t);if(r&&COLIMG[r[1]]){x.img=COLIMG[r[1]];if(COLSIM[r[1]]){x.sim=COLSIM[r[1]];x.dg="scale"}else if(COLSC[r[1]])x.dg="scale";else x.dg="schematic"}else if(a)x.img=a[1]==="IV"?flareSvg():bellSvg()});
 
+function FLAGQ(){
+ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const mean=l=>{const m=l[2].match(/“([^”]+)”/);return m?m[1]:""},out=[],pool=LETTERS.filter(l=>l[0]!=="P"&&mean(l));
+ pool.forEach(l=>{
+  const o=shuffle(pool.filter(x=>x[0]!==l[0]&&mean(x)!==mean(l))).slice(0,3);
+  out.push({r:"F"+l[0],img:flagSvg(l[0]),q:"What does this flag mean when flown by itself?",a:[mean(l),...o.map(mean)],why:l[0]+" – "+l[1]+": “"+mean(l)+"” (International Code of Signals)."});
+  const o2=shuffle(pool.filter(x=>x[0]!==l[0])).slice(0,3);
+  out.push({r:"F"+l[0],q:"Which single flag means “"+mean(l)+"”?",a:[l[0]+" – "+l[1],...o2.map(x=>x[0]+" – "+x[1])],why:l[0]+" – "+l[1]+" (International Code of Signals)."});
+ });
+ return out.concat([
+ {r:"FP",q:"Flag P (Papa) used by a fishing vessel at sea means:",a:["My nets have come fast upon an obstruction","I am shooting nets","I am hauling nets","I require a pilot"],why:"International Code of Signals. In harbour it calls all persons aboard because the vessel is about to proceed to sea."},
+ {r:"FNC",img:flagPair("N","C"),q:"What do these two flags mean?",a:["I am in distress and require immediate assistance","I require a tug","I am abandoning my vessel","I need a doctor"],why:"N over C is the International Code distress signal and is listed in COLREG Annex IV."},
+ {r:"FCB",img:flagPair("C","B"),q:"What do these two flags mean?",a:["I require immediate assistance","I am in distress and require immediate assistance","I am abandoning my vessel","I need a doctor"],why:"CB, International Code of Signals."},
+ {r:"FAC",img:flagPair("A","C"),q:"What do these two flags mean?",a:["I am abandoning my vessel","I need a doctor","I require immediate assistance","I am on fire"],why:"AC, International Code of Signals."},
+ {r:"FAN",img:flagPair("A","N"),q:"What do these two flags mean?",a:["I need a doctor","I am abandoning my vessel","I require a tug","I require a pilot"],why:"AN, International Code of Signals."},
+ {r:"FNUM",q:"What are numeral pennants used for?",a:["Sending numbers","Showing a vessel’s nationality","Calling a pilot","Marking a channel"],why:"Used with a letter flag they give a course, bearing, date, position, time, speed or distance."},
+ {r:"FNUM",q:"Numerals are sent in what order?",a:["From the top of the hoist down","From the bottom of the hoist up","In any order","Right to left"],why:"International Code of Signals."},
+ {r:"FANS",q:"A signal flown at the dip with the answering pennant means:",a:["A signal is seen but not understood","The signal is understood","Repeat the signal","I am in distress"],why:"Close up means it is understood."},
+ {r:"FANS",q:"The answering pennant is hoisted close up. It means:",a:["The signal is understood","The signal is seen but not understood","I need a pilot","Stop your vessel"],why:"At the dip means seen but not understood."},
+ {r:"FSUB",q:"What does a first substitute do?",a:["Repeats the uppermost flag or pennant of the group","Repeats the lowest flag","Means yes","Means no"],why:"Substitutes let a signal use the same flag twice without a second set."},
+ {r:"FCODE",q:"What does a letter flag followed by numerals usually give?",a:["A course, bearing, date, position, time, speed or distance, depending on the flag","A vessel’s name","A port","A warning of fog"],why:"For example C with three numerals gives a course. L with four gives a latitude."}
+ ]);
+}
 const TOPICS=[
 {id:"colregs",name:"COLREGs",n:20,qs:[
 {r:"R1",q:"Who may make special rules for harbours, rivers and lakes connected to the sea?",a:["The proper local authority, as long as the rules follow the COLREGs as closely as possible","Nobody, because the COLREGs always override local rules","Only the flag state of each vessel","Only the IMO"],why:"Rule 1(b): special local rules are allowed but must conform as closely as possible to the COLREGs."},
@@ -932,12 +955,24 @@ const TOPICS=[
 {r:"A3",q:"What does Annex III cover?",a:["Technical details of sound signal appliances","Distress signals","Tow lights","Light arcs"],why:"Annex III: whistle frequencies, audibility ranges, bell and gong specifications."},
 {r:"A4",q:"What does Annex IV cover?",a:["Distress signals","Fishing signals","Traffic lanes","Lights of pilot vessels"],why:"Annex IV lists the signals that mean distress and need of help."}
 ]},
-{id:"buoys",name:"Buoys",qs:[
+{id:"buoys",name:"Buoys",n:6,qs:[
 {q:"In IALA Region A, entering from seaward, a port-hand buoy is:",a:["Red","Green","Yellow","Black and white"],why:"Region A: port is red and starboard is green."},
 {q:"A buoy that is black over yellow with two cones pointing up is a:",a:["North cardinal","South cardinal","East cardinal","West cardinal"],why:"Cone points show where the black is, and black is at the top for north."},
 {q:"A buoy with red and white vertical stripes marks:",a:["Safe water","Isolated danger","A wreck","A cable area"],why:"Red and white stripes with a red ball: navigable water all round."},
-{q:"A yellow buoy with an X topmark is a:",a:["Special mark","Cardinal mark","Safe water mark","Lateral mark"],why:"Special marks are yellow and show areas or features, not a safe route."}]},
-{id:"tides",name:"Tides",qs:[
+{q:"A yellow buoy with an X topmark is a:",a:["Special mark","Cardinal mark","Safe water mark","Lateral mark"],why:"Special marks are yellow and show areas or features, not a safe route."},
+{q:"In IALA Region A, which colour is a starboard-hand buoy, entering from seaward?",a:["Green", "Red", "Yellow", "Blue"],why:"Region A (including the UK): port is red and starboard is green."},
+{q:"UK waters are in which IALA buoyage region?",a:["Region A", "Region B", "Region C", "Region D"],why:"The UK uses IALA Region A. Region B (the Americas and a few other areas) reverses the lateral colours."},
+{q:"A starboard-hand buoy in Region A is what shape?",a:["Conical", "Cylindrical (can)", "Spherical", "Pillar with a cross"],why:"Lateral marks: port-hand are cylindrical (can) and starboard-hand are conical, though pillars and spars are also used."},
+{q:"A north cardinal mark tells you that safe water lies:",a:["To the north of the mark", "To the south of the mark", "To the east of the mark", "All round the mark"],why:"A cardinal mark is named for the side of it on which the safe water lies."},
+{q:"An east cardinal mark has which topmark?",a:["Two cones, base to base", "Two cones, points up", "Two cones, points down", "Two cones, point to point"],why:"East: black, yellow, black, with the cones base to base."},
+{q:"A west cardinal mark is coloured:",a:["Yellow, black, yellow (horizontal bands)", "Black, yellow, black", "Black over yellow", "Yellow over black"],why:"West: yellow, black, yellow, with the two cones point to point."},
+{q:"A south cardinal mark is coloured:",a:["Yellow above black", "Black above yellow", "Black, yellow, black", "Yellow, black, yellow"],why:"South: yellow over black, cones pointing down."},
+{q:"An isolated danger mark has which topmark?",a:["Two black spheres, one above the other", "One red sphere", "A yellow X", "Two cones, points up"],why:"It is black with one or more red horizontal bands, and it stands on or over a danger."},
+{q:"What does a safe water mark topmark look like?",a:["One red sphere", "Two black spheres", "A yellow X", "A green cone"],why:"Safe water marks have red and white vertical stripes and a red sphere, if a topmark is fitted."},
+{q:"An emergency wreck marking buoy is coloured:",a:["Blue and yellow vertical stripes", "Red and white stripes", "Black and red bands", "Yellow only"],why:"It marks a new wreck, and is used temporarily."},
+{q:"A red buoy with one green horizontal band shows that the preferred channel is to:",a:["Starboard", "Port", "North", "The east"],why:"In Region A a red-green-red mark is a modified port-hand mark: the preferred channel lies to starboard."},
+{q:"What do yellow special marks indicate?",a:["A special area or feature, such as a cable, outfall or exercise area", "The safe channel", "A new wreck", "A danger to avoid at all costs"],why:"Special marks are not intended primarily as navigational aids. Check the chart for their meaning."}]},
+{id:"tides",name:"Tides",n:8,qs:[
 {q:"When do spring tides occur?",a:["Around new and full moon","Around the quarter moons","Only in spring","Only at equinoxes"],why:"Sun and moon line up at new and full moon, giving the largest range."},
 {q:"On UK charts, chart datum is approximately:",a:["Lowest Astronomical Tide","Mean High Water Springs","Mean Sea Level","Highest Astronomical Tide"],why:"Depths are given below chart datum (close to LAT)."},
 {q:"The range of the tide is:",a:["HW height minus LW height","HW time minus LW time","The depth at HW","The charted depth"],why:"Range is the difference in height between high and low water."},
@@ -945,12 +980,32 @@ const TOPICS=[
 {q:"Drying height 1.5 m, height of tide 2.5 m. How much water is over the spot?",a:["1.0 m","4.0 m","1.5 m","2.5 m"],why:"Depth = height of tide − drying height. These are practice numbers."},
 {q:"Under-keel clearance equals:",a:["Depth of water minus draught","Draught minus depth","Charted depth minus draught","Height of tide minus draught"],why:"Subtract the draught from the depth of water, then keep a safety margin."},
 {q:"Practice: a bridge clearance of 10 m is above MHWS, and the tide is 2 m below MHWS. What clearance do you have?",a:["12 m","8 m","10 m","2 m"],why:"The lower the tide, the more room: 10 + 2 = 12 m. Check the datum on the real chart."},
-{q:"What happens to the range of the tide at neaps?",a:["It is smallest","It is largest","It is zero","It doubles"],why:"Neap tides have the smallest range."}]},
-{id:"safety",name:"Safety & radio",qs:[
+{q:"What happens to the range of the tide at neaps?",a:["It is smallest","It is largest","It is zero","It doubles"],why:"Neap tides have the smallest range."},
+{q:"Using the rule of twelfths, how much of the range does the tide rise in the third hour after low water?",a:["3/12", "1/12", "2/12", "4/12"],why:"Hourly changes: 1, 2, 3, 3, 2, 1 twelfths of the range."},
+{q:"Using the rule of twelfths, how much of the range does the tide rise in the first hour after low water?",a:["1/12", "2/12", "3/12", "1/4"],why:"The rise is slowest in the first and last hours."},
+{q:"A flood tide is:",a:["A rising tide", "A falling tide", "A spring tide", "Slack water"],why:"Flood rises and ebb falls. The same words describe the stream: flood stream and ebb stream."},
+{q:"About how long is it between one high water and the next?",a:["12 hours 25 minutes", "12 hours exactly", "24 hours", "6 hours 12 minutes"],why:"The tidal day is about 24 hours 50 minutes, so high waters come twice a day, about 50 minutes later each day."},
+{q:"Tidal height is a vertical movement. Tidal stream is:",a:["The horizontal flow of water", "The same thing as tidal height", "Wind-driven only", "The depth of water"],why:"Do not confuse the two. The stream is the horizontal flow; the tide is the rise and fall."},
+{q:"On Admiralty charts, what is a magenta diamond with a letter in it?",a:["A tidal stream position, referring to a table of rates and directions", "A buoy", "A wreck", "A tide gauge"],why:"The letter links to a table on the chart giving stream direction and rate for each hour of the tide."},
+{q:"Neap tides occur around:",a:["The first and last quarter moons", "New and full moon", "The equinoxes only", "Midsummer only"],why:"The sun and moon pull at right angles, giving the smallest range."},
+{q:"Heights of tide are measured above:",a:["Chart datum", "Mean sea level", "The seabed at the observer", "The highest tide"],why:"Heights of tide and charted depths are both measured from chart datum."}]},
+{id:"safety",name:"Safety & radio",n:6,qs:[
 {q:"Which call is for grave and imminent danger?",a:["Mayday","Pan-Pan","Securité","Roger"],why:"Mayday is distress, Pan-Pan is urgency and Securité is safety."},
 {q:"Which VHF channel is for distress, safety and calling?",a:["Channel 16","Channel 6","Channel 72","Channel 80"],why:"Channel 16 is monitored for distress and calling."},
-{q:"A red parachute flare signals:",a:["Distress","A request for a tow only","Pilot required","A drill"],why:"Red flares are distress signals."}]},
-{id:"radar",name:"Radar",qs:[
+{q:"A red parachute flare signals:",a:["Distress","A request for a tow only","Pilot required","A drill"],why:"Red flares are distress signals."},
+{q:"What does a Pan-Pan call mean?",a:["Urgency: a serious situation, but not grave and imminent danger", "Grave and imminent danger", "A safety message", "A radio check"],why:"Pan-Pan is the urgency signal, spoken three times."},
+{q:"What does a Securité (Sécurité) call precede?",a:["A safety message, such as a navigational or weather warning", "A distress call", "A request for a tow", "A routine call to a port"],why:"Securité is the safety signal, spoken three times."},
+{q:"How many times is the word Mayday spoken at the start of a distress call?",a:["Three times", "Once", "Five times", "Twice"],why:"Mayday three times, then 'this is' and the vessel’s name three times, then Mayday again with the details."},
+{q:"Which VHF channel is used for digital selective calling (DSC)?",a:["Channel 70", "Channel 16", "Channel 6", "Channel 80"],why:"DSC alerts, including the distress button, use Channel 70. Voice is then on Channel 16."},
+{q:"What does the red DSC distress button do?",a:["Sends an automatic digital distress alert with your position, if connected to GPS", "Switches to Channel 6", "Starts the engine", "Sounds the foghorn"],why:"Press and hold the button. Then follow up by voice on Channel 16."},
+{q:"A distress message should give:",a:["Your position, the nature of the distress, the help you need and the number of people on board", "Only your boat’s name", "Only your phone number", "The weather forecast"],why:"The vessel’s name and position come first so rescuers can find you."},
+{q:"How do you contact HM Coastguard by phone in the UK?",a:["Dial 999 or 112 and ask for the Coastguard", "Dial 111", "Dial 101", "Text 118"],why:"In an emergency at sea, call 999 or 112 and ask for the Coastguard."},
+{q:"What frequency do EPIRBs transmit a distress alert on?",a:["406 MHz, received by satellite", "156.8 MHz only", "27 MHz", "2182 kHz only"],why:"A 406 MHz beacon alerts rescue services through the satellite system, and registration gives them your details."},
+{q:"What is the first action on seeing someone fall overboard?",a:["Shout ‘man overboard’, throw a buoy or lifebuoy and keep the person in sight", "Start the engine and leave", "Lower the anchor", "Take down the sails"],why:"Raise the alarm, mark the position (MOB button) and send a Mayday if help is needed."},
+{q:"A red hand flare is a signal of:",a:["Distress", "Safety", "A request for a pilot", "Man overboard only"],why:"Red flares are distress signals (COLREG Annex IV)."},
+{q:"Orange smoke is mostly used for:",a:["Distress by day", "Distress at night", "Marking a channel", "A pilot request"],why:"Orange smoke is a distress signal by day. Red flares are used at night."},
+{q:"Which certificate is normally needed to operate a marine VHF radio in the UK?",a:["A short range certificate (SRC)", "A driving licence", "A passport", "A boating insurance form"],why:"Operators need an appropriate certificate such as the SRC, and the radio must be licensed."}]},
+{id:"radar",name:"Radar",n:11,qs:[
 {q:"On a boat’s radar, the heading line shows:",a:["The way the boat is pointing","North","The wind direction","The tide"],why:"The heading line runs from the centre in the direction the boat points."},
 {q:"A radar range ring is:",a:["A circle at a set distance from your boat","A rain echo","A wave","A buoy"],why:"Range rings help you judge how far away an echo is."},
 {q:"COLREG Rule 7: assumptions based on scanty radar information:",a:["Should not be made","Are always safe","Are required","Are only for large vessels"],why:"Rule 7(c) says assumptions shall not be made on the basis of scanty information, especially scanty radar information."},
@@ -961,8 +1016,16 @@ const TOPICS=[
 {q:"A vessel that detects another by radar alone must decide:",a:["Whether a close-quarters situation is developing or there is a risk of collision","Whether it is raining","What the depth is","Which flag she flies"],why:"Rule 19(d)."},
 {q:"Setting the radar gain too high:",a:["Fills the screen with noise","Hides the land only","Turns off the heading line","Shows the tide"],why:"Too much gain adds noise and can hide real echoes."},
 {q:"A dome (radome) scanner is:",a:["An enclosed antenna that turns inside a cover","A depth sounder","A VHF aerial","A compass"],why:"The turning antenna is inside the dome."},
-{q:"Rain on the radar screen can:",a:["Show as echoes and hide other targets","Make the screen blank","Raise the heading line","Change the range rings"],why:"Rain gives echoes; rain clutter control reduces them."}]},
-{id:"buoylights",name:"Buoy lights",qs:[
+{q:"Rain on the radar screen can:",a:["Show as echoes and hide other targets","Make the screen blank","Raise the heading line","Change the range rings"],why:"Rain gives echoes; rain clutter control reduces them."},
+{q:"Which range scale gives the earliest warning of distant vessels?",a:["A long range scale", "A short range scale", "The smallest scale", "None; radar cannot warn early"],why:"Use long range for early warning and short range for close detail."},
+{q:"What does the electronic bearing line (EBL) measure?",a:["The bearing of a target", "The range to a target", "Your speed", "The tide"],why:"The EBL is a line from the centre that you rotate to a target to read its bearing."},
+{q:"What does the variable range marker (VRM) measure?",a:["The range to a target", "The bearing of a target", "The wind", "Your depth"],why:"The VRM is a movable ring you set on a target to read its range."},
+{q:"In head-up mode, the top of the screen shows:",a:["The direction your vessel is pointing", "True north", "The wind direction", "The tide direction"],why:"Head-up is relative to your heading. North-up shows true north at the top."},
+{q:"CPA stands for:",a:["Closest point of approach", "Compass position angle", "Course plotting area", "Collision prevention alarm"],why:"CPA is the minimum distance at which a target will pass if both vessels hold course and speed."},
+{q:"What is a Racon?",a:["A radar beacon that makes its own signal appear on your screen", "A type of buoy light", "A tide gauge", "A weather station"],why:"A Racon answers your radar pulse with a Morse letter drawn on the screen, to identify a mark."},
+{q:"What does a radar reflector on a small boat do?",a:["Makes her show more clearly on other vessels’ radar", "Shows her lights", "Reduces her speed", "Blocks other vessels’ radar"],why:"Small boats are poor radar targets, so a reflector helps. It does not guarantee detection (Rule 6)."},
+{q:"A search and rescue transponder (SART) shows on radar as:",a:["A line of 12 dots", "A single bright circle", "A rain patch", "A heading line"],why:"When a SART is triggered by a radar pulse it shows a line of dots leading to the position."}]},
+{id:"buoylights",name:"Buoy lights",n:10,qs:[
 {q:"What light does an east cardinal show?",a:["Three flashes in a group","Continuous flashing","Six flashes and a long flash","Nine flashes in a group"],why:"East is 3 o’clock: VQ(3) every 5 s or Q(3) every 10 s."},
 {q:"What light does a north cardinal show?",a:["Continuous quick or very quick flashing","Three flashes","Nine flashes","Two flashes"],why:"North is 12 o’clock, so the flashing is continuous."},
 {q:"What light does a south cardinal show?",a:["Six flashes then one long flash","Three flashes","Nine flashes","Continuous quick flashing"],why:"South is 6 o’clock: six quick flashes followed by one long flash."},
@@ -972,7 +1035,15 @@ const TOPICS=[
 {q:"A yellow light on a special mark flashes:",a:["In a rhythm not used by white lights on cardinal, isolated danger and safe water marks","Only Q(3)","Continuously quick","Only isophase"],why:"Special marks use rhythms different from those other white lights."},
 {q:"Watch the light. Which mark shows this rhythm?",lk:"Q3",a:["East cardinal","North cardinal","West cardinal","Isolated danger"],why:"Three quick flashes then a pause is the east cardinal."},
 {q:"Watch the light. Which mark shows this rhythm?",lk:"Fl2",a:["Isolated danger","East cardinal","Safe water","North cardinal"],why:"A group of two flashes is the isolated danger mark."},
-{q:"Watch the light. Which mark shows this rhythm?",lk:"Q9",a:["West cardinal","South cardinal","East cardinal","North cardinal"],why:"Nine quick flashes then a pause is the west cardinal."}]},
+{q:"Watch the light. Which mark shows this rhythm?",lk:"Q9",a:["West cardinal","South cardinal","East cardinal","North cardinal"],why:"Nine quick flashes then a pause is the west cardinal."},
+{q:"What colour is the light on a cardinal mark?",a:["White", "Red", "Green", "Yellow"],why:"All cardinal marks show white lights; the rhythm tells you which one it is."},
+{q:"What colour is the light on a port-hand lateral mark in Region A?",a:["Red", "Green", "White", "Yellow"],why:"Port-hand marks show red lights and starboard-hand marks show green."},
+{q:"What colour is the light on a starboard-hand lateral mark in Region A?",a:["Green", "Red", "White", "Blue"],why:"Green, in any rhythm other than the preferred-channel rhythm."},
+{q:"A white light showing Morse code A (short, long) is:",a:["A safe water mark", "A north cardinal", "An isolated danger mark", "A special mark"],why:"Safe water marks show isophase, occulting, one long flash every 10 seconds, or Morse A."},
+{q:"What does a yellow flashing light on a buoy mark?",a:["A special mark", "A cardinal mark", "A safe water mark", "A port-hand mark"],why:"Special marks show yellow lights in a rhythm not used by white lights."},
+{q:"An east cardinal mark flashes:",a:["Three flashes in a group", "Six flashes and a long flash", "Nine flashes in a group", "Continuous quick flashing"],why:"Think of three o’clock: three flashes for east."},
+{q:"A south cardinal mark flashes:",a:["Six flashes followed by one long flash", "Three flashes", "Nine flashes", "Continuous quick flashing"],why:"Six o’clock: six flashes, and the long flash tells you it is not a nine-flash west mark."},
+{q:"A west cardinal mark flashes:",a:["Nine flashes in a group", "Three flashes", "Six flashes and a long flash", "Two flashes"],why:"Nine o’clock: nine flashes."}]},
 {id:"vlights",name:"Vessel lights",n:20,qs:[
 {r:"arcs",q:"Which colour is the sidelight on the port side of a vessel?",a:["Red","Green","White","Yellow"],why:"Red to port, green to starboard. Each shows over 112.5 degrees."},
 {r:"arcs",q:"You see only a red sidelight on a vessel at night. Which side of her are you looking at?",a:["Her port side","Her starboard side","Her stern","Her bow"],why:"The red sidelight shows on her port side."},
@@ -1014,9 +1085,52 @@ const TOPICS=[
 {r:"range",q:"What is the minimum visible range of the sidelights of a vessel under 12 m?",a:["1 nautical mile","2 nautical miles","3 nautical miles","5 nautical miles"],why:"Rule 22(c)."},
 {r:"range",q:"A sternlight shows over an arc of:",a:["135 degrees","225 degrees","112.5 degrees","360 degrees"],why:"Rule 21(c): 67.5 degrees from right aft on each side."}
 ]},
-{id:"knots",name:"Knots",qs:[
+{id:"sound",name:"Sound signals",n:20,qs:[
+{r:"S1",q:"How long is a short blast?",a:["About one second","About four seconds","About ten seconds","About half a second"],why:"Rule 32: a short blast is about one second. A prolonged blast is four to six seconds."},
+{r:"S1",q:"How long is a prolonged blast?",a:["Four to six seconds","About one second","Eight to ten seconds","Two seconds"],why:"Rule 32."},
+{r:"S2",q:"What sound equipment must a vessel of 12 m or more carry?",a:["A whistle and a bell","A whistle only","A bell and a gong","A horn only"],why:"Rule 33. A vessel of 100 m or more also carries a gong."},
+{r:"S2",q:"A vessel of 100 m or more must also carry:",a:["A gong, with a tone that cannot be confused with the bell","A second whistle","A siren","A foghorn"],why:"Rule 33."},
+{r:"S2",q:"A vessel under 12 m is not obliged to carry a whistle and bell. What must she have?",a:["Some other means of making an efficient sound signal","Nothing","A gong","A flare"],why:"Rule 33."},
+{r:"S3",q:"One short blast, in sight of another vessel, means:",a:["I am altering my course to starboard","I am altering my course to port","I am operating astern propulsion","I am in doubt"],why:"Rule 34(a)."},
+{r:"S4",q:"Two short blasts, in sight of another vessel, mean:",a:["I am altering my course to port","I am altering my course to starboard","I am operating astern propulsion","I am overtaking you"],why:"Rule 34(a)."},
+{r:"S5",q:"Three short blasts, in sight of another vessel, mean:",a:["I am operating astern propulsion","I am altering to port","I am altering to starboard","Man overboard"],why:"Rule 34(a)."},
+{r:"S6",q:"A vessel may supplement her whistle signals with a light. What kind?",a:["An all-round white light, visible at least 5 miles","A red light","A flashing yellow light","A green light"],why:"Rule 34(b): each flash about one second, with at least ten seconds between signals."},
+{r:"S7",q:"In a narrow channel, two prolonged and one short blast mean:",a:["I intend to overtake you on your starboard side","I intend to overtake you on your port side","I am in doubt","I am going astern"],why:"Rule 34(c)(i)."},
+{r:"S7",q:"In a narrow channel, two prolonged and two short blasts mean:",a:["I intend to overtake you on your port side","I intend to overtake you on your starboard side","I agree to be overtaken","I am in distress"],why:"Rule 34(c)(i)."},
+{r:"S8",q:"The vessel about to be overtaken agrees by sounding:",a:["One prolonged, one short, one prolonged, one short","Five short blasts","Two prolonged blasts","Three short blasts"],why:"Rule 34(c)(ii)."},
+{r:"S9",q:"What signal does a vessel nearing a bend in a channel sound?",a:["One prolonged blast","Two short blasts","Five short blasts","Three prolonged blasts"],why:"Rule 34(e). Any approaching vessel within hearing answers with a prolonged blast."},
+{r:"S10",q:"Five or more short, rapid blasts mean:",a:["I do not understand your intentions, or I doubt you are taking enough action","I am altering to port","I am going astern","I am at anchor"],why:"Rule 34(d). It may be supplemented by at least five short and rapid flashes."},
+{r:"S11",q:"A power-driven vessel making way in restricted visibility sounds:",a:["One prolonged blast at intervals of not more than 2 minutes","Two prolonged blasts","One prolonged and two short","Five short blasts"],why:"Rule 35(a)."},
+{r:"S12",q:"A power-driven vessel underway but stopped, with no way on, in restricted visibility sounds:",a:["Two prolonged blasts, about 2 seconds apart, every 2 minutes","One prolonged blast","One prolonged and two short","Rapid ringing of a bell"],why:"Rule 35(b)."},
+{r:"S13",q:"Which vessel sounds one prolonged and two short blasts in restricted visibility?",a:["A sailing vessel","A vessel at anchor","A vessel aground","A power-driven vessel making way"],why:"Rule 35(c): also vessels not under command, restricted, constrained by draught, fishing, and towing or pushing."},
+{r:"S14",q:"A manned vessel being towed sounds, immediately after the tug’s signal:",a:["One prolonged and three short blasts","One prolonged blast","Two prolonged blasts","Five short blasts"],why:"Rule 35(e). It follows the towing vessel’s signal where practicable."},
+{r:"S15",q:"A pushing vessel and a vessel pushed ahead are rigidly connected. What signal do they give?",a:["That of a power-driven vessel","That of a vessel being towed","That of a sailing vessel","None"],why:"Rule 35(f): they are regarded as a power-driven vessel."},
+{r:"S16",q:"A vessel at anchor in restricted visibility rings her bell:",a:["Rapidly for about 5 seconds, every minute","Once every 2 minutes","Three strokes every minute","Not at all"],why:"Rule 35(g). A vessel of 100 m or more also sounds a gong rapidly aft for about 5 seconds."},
+{r:"S17",q:"A vessel at anchor may also sound which warning to an approaching vessel?",a:["One short, one prolonged, one short","Five short blasts","Two prolonged blasts","One prolonged blast"],why:"Rule 35(g): it warns of her position and the possibility of collision."},
+{r:"S18",q:"A vessel aground in restricted visibility also gives:",a:["Three separate strokes on the bell before and after the rapid ringing","Five short blasts","Two prolonged blasts","A continuous whistle"],why:"Rule 35(h)."},
+{r:"S19",q:"A vessel under 12 m does not give the full restricted visibility signals. What must she do?",a:["Make some other efficient sound signal at intervals of not more than 2 minutes","Nothing","Sound five short blasts","Anchor"],why:"Rule 35(i)."},
+{r:"S20",q:"A pilot vessel on duty may sound which identity signal in restricted visibility?",a:["Four short blasts","Five short blasts","One prolonged blast","Three prolonged blasts"],why:"Rule 35(j)."},
+{r:"S21",q:"To attract attention, a vessel may:",a:["Make a light or sound signal that cannot be mistaken for any authorised signal","Use five short blasts","Fire a red rocket","Show flames"],why:"Rule 36. Avoid strobes and revolving lights."},
+{r:"S22",q:"Which of these is a distress signal?",a:["Continuous sounding of any fog-signalling apparatus","One prolonged blast","Two short blasts","A single white flare"],why:"Annex IV."},
+{r:"S22",q:"Which radio word signals distress?",a:["Mayday","Pan-Pan","Securité","Roger"],why:"Annex IV: the spoken word Mayday by radiotelephone. SOS by any method also means distress."},
+{r:"S23",q:"Which of these is a distress signal using fire or smoke?",a:["Orange smoke","Green smoke","A single white flare","Yellow smoke"],why:"Annex IV: also red rockets or flares, and flames on the vessel."},
+{r:"S24",q:"Which hand signal means distress?",a:["Slowly and repeatedly raising and lowering outstretched arms","Waving one arm once","Crossing both arms","Pointing at the sea"],why:"Annex IV."},
+{r:"S25",q:"What does Annex IV say about using distress signals?",a:["They must not be used except to indicate distress and need of help","They may be used to attract attention","They may be used in drills","They may be used by day only"],why:"Annex IV: using other signals that may be confused with them is also prohibited."}
+]},
+{id:"flags",name:"Flags",n:20,qs:FLAGQ()},
+{id:"knots",name:"Knots",n:7,qs:[
 {q:"Which knot makes a fixed loop that won’t slip?",a:["Bowline","Clove hitch","Reef knot","Sheet bend"],why:"The bowline is a secure loop that stays easy to untie."},
-{q:"Which is best for securing a line to a post under strain?",a:["Round turn and two half hitches","Reef knot","Overhand knot","Granny knot"],why:"The round turn takes the load and the hitches hold it."}]}];
+{q:"Which is best for securing a line to a post under strain?",a:["Round turn and two half hitches","Reef knot","Overhand knot","Granny knot"],why:"The round turn takes the load and the hitches hold it."},
+{q:"Which knot joins two ropes of different thickness?",a:["Sheet bend", "Reef knot", "Figure of eight", "Clove hitch"],why:"A sheet bend grips better than a reef knot when the ropes differ."},
+{q:"Which knot is a stopper that prevents a line running out through a block or fairlead?",a:["Figure of eight", "Bowline", "Sheet bend", "Clove hitch"],why:"The figure of eight is easy to tie and easy to untie."},
+{q:"A reef knot is used for:",a:["Tying off a reefed sail or joining two lines of the same size, not for critical loads", "Securing a boat to a quay", "Towing", "Anchoring"],why:"It can capsize or slip, so do not rely on it for anything critical."},
+{q:"Which quick hitch is used to attach a line to a rail or post, and may slip if the load changes?",a:["Clove hitch", "Bowline", "Figure of eight", "Sheet bend"],why:"Back it up with an extra half hitch if the load varies."},
+{q:"Which knot holds on a spar or another rope when pulling along it, and is used to take the strain off a line?",a:["Rolling hitch", "Reef knot", "Figure of eight", "Bowline"],why:"The rolling hitch grips well under load along the rope."},
+{q:"How should a line be secured to a cleat?",a:["With a turn round the base and figures of eight, finished with a locking hitch", "With a bowline round the horns", "With a reef knot", "With a clove hitch only"],why:"A cleat hitch holds firmly and can be released under load."},
+{q:"Which knot is traditionally used to attach a line to an anchor?",a:["Anchor bend (fisherman’s bend)", "Reef knot", "Sheet bend", "Figure of eight"],why:"The anchor bend holds well, and it can be seized with a half hitch for added security."},
+{q:"Why is a bowline popular on boats?",a:["It makes a fixed loop that does not slip and can be untied after load", "It joins any two ropes", "It is a stopper", "It cannot be undone"],why:"It is strong, reliable and easy to untie."},
+{q:"A round turn and two half hitches is best for:",a:["Securing a line to a ring or post under strain", "Joining two ropes", "A stopper knot", "A loop that slides"],why:"The round turn takes the load, so it is easy to untie after heavy load."},
+{q:"Which knot would you use to join two mooring warps of different sizes?",a:["Sheet bend", "Reef knot", "Clove hitch", "Figure of eight"],why:"Use a double sheet bend for slippery or heavy lines."}]}];
 const CHECKLIST=[
 {t:"Pre-departure checks",d:"Weather and tides checked · Fuel, water, gas · Engine oil and coolant · Lifejackets ready · Safety briefing given · VHF working · Passage plan left ashore · Seacocks correct"},
 {t:"Before sailing: stores and crew",d:"Written for a sailing yacht, so adapt it to your own boat · Food prepared for the trip, and fuel, water and gas topped up · Crew briefed on safety, the passage, the watch rota and deck jobs · Sun protection, sailing gloves, lifejackets and other safety gear on"},
@@ -1203,7 +1317,7 @@ function run(title,items,onDone,redraw){
  }
  let back=()=>quizHome();up=()=>back();run.back=f=>{back=f};show();
 }
-function pickQs(t){const all=t.qs.map(q=>({...q,tid:t.id}));if(!t.n)return shuffle(all);const by={};shuffle(all).forEach(q=>{(by[q.r||"x"]=by[q.r||"x"]||[]).push(q)});const keys=Object.keys(by),out=[];for(let k=0;out.length<t.n&&k<8;k++)for(const g of shuffle(keys)){if(out.length<t.n&&by[g][k])out.push(by[g][k])}return shuffle(out)}
+function pickQs(t){const all=t.qs.map(q=>({...q,tid:t.id}));if(!t.n)return shuffle(all);const by={};shuffle(all).forEach((q,i)=>{const g=q.r||"u"+i;(by[g]=by[g]||[]).push(q)});const keys=Object.keys(by),out=[];for(let k=0;out.length<t.n&&k<60;k++)for(const g of shuffle(keys)){if(out.length<t.n&&by[g][k])out.push(by[g][k])}return shuffle(out)}
 function quiz(id){const t=TOPICS.find(x=>x.id===id);run(t.name,pickQs(t),(s,n)=>{const p=prog[id];if(!p||s>=p.best)prog[id]={best:s,total:n};save()},()=>pickQs(t));run.back(quizHome)}
 
 function games(){
