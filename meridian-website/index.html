@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian Station: a space station run by AI colonists</title>
+<meta name="description" content="Meridian Station is a simulation game about a space station run by AI colonists who live their own lives. Now in Alpha testing, by invitation, in a desktop browser.">
+<meta name="theme-color" content="#04060E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#04060E}
+a{color:#7FD1E8}a:hover{color:#B4E6F2}
+@keyframes ms-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ms-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes ms-shoot{0%{transform:translate(0,0) rotate(-24deg);opacity:0}4%{opacity:1}14%{transform:translate(-720px,320px) rotate(-24deg);opacity:0}100%{transform:translate(-720px,320px) rotate(-24deg);opacity:0}}
+@keyframes ms-orbit{from{transform:rotate(0deg) translateX(250px) rotate(0deg)}to{transform:rotate(360deg) translateX(250px) rotate(-360deg)}}
+@keyframes ms-glow{0%,100%{opacity:.55}50%{opacity:.85}}
+@keyframes ms-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.ms-sky{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.ms-field{position:absolute;left:50%;top:50%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;animation:ms-spin 480s linear infinite}
+.ms-field-slow{animation-duration:900s;animation-direction:reverse}
+.ms-star{position:absolute;border-radius:50%;background:#fff;animation:ms-twinkle 4s ease-in-out infinite}
+.ms-shoot{position:absolute;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);animation:ms-shoot 9s ease-out infinite}
+.ms-orbit{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;animation:ms-orbit 40s linear infinite}
+.ms-planet-glow{animation:ms-glow 7s ease-in-out infinite}
+.ms-station{transform-origin:300px 300px;animation:ms-spin 140s linear infinite}
+.ms-rise{animation:ms-rise .9s ease-out both}
+.ms-rise2{animation:ms-rise .9s .15s ease-out both}
+.ms-rise3{animation:ms-rise .9s .3s ease-out both}
+a:focus-visible{outline:2px solid #F2A541;outline-offset:3px}
+@media (max-width:820px){.ms-art{opacity:.35}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.ms-field,.ms-star,.ms-shoot,.ms-orbit,.ms-planet-glow,.ms-station,.ms-rise,.ms-rise2,.ms-rise3{animation:none}}
+</style>
+</head>
+<body>
+<div style="position: relative; width: 100%; background: #04060E; color: #E8ECF4; font-family: Inter, system-ui, sans-serif">
+
+  <!-- Fixed animated space background behind the whole page -->
+  <div class="ms-sky" aria-hidden="true">
+    <div class="ms-field ms-field-slow" data-stars="220,7,1.2"></div>
+    <div class="ms-field" data-stars="90,42,2.4"></div>
+    <span class="ms-shoot" style="top: 15%; right: 8%"></span>
+    <span class="ms-shoot" style="top: 40%; right: 40%; animation-delay: 4.5s"></span>
+    <span class="ms-shoot" style="top: 70%; right: 20%; animation-delay: 7s"></span>
+  </div>
+
+  <div style="position: relative; z-index: 1">
+
+  <!-- HERO -->
+  <section id="top" style="position: relative; overflow: hidden; min-height: 820px; display: flex; flex-direction: column">
+    <div class="ms-art" aria-hidden="true" style="position: absolute; right: -110px; top: 90px; width: 680px; height: 680px">
+      <div class="ms-planet-glow" style="position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle, rgba(127,209,232,0.16) 35%, rgba(127,209,232,0) 68%)"></div>
+      <svg viewBox="0 0 600 600" width="680" height="680" style="position: absolute; inset: 0">
+        <g class="ms-station">
+          <line x1="300" y1="300" x2="300" y2="60" stroke="#22304f" stroke-width="18"></line>
+          <line x1="300" y1="300" x2="300" y2="540" stroke="#22304f" stroke-width="18"></line>
+          <line x1="300" y1="300" x2="60" y2="300" stroke="#22304f" stroke-width="18"></line>
+          <line x1="300" y1="300" x2="540" y2="300" stroke="#22304f" stroke-width="18"></line>
+          <line x1="300" y1="300" x2="300" y2="60" stroke="#7FD1E8" stroke-width="2" stroke-opacity="0.5"></line>
+          <line x1="300" y1="300" x2="540" y2="300" stroke="#7FD1E8" stroke-width="2" stroke-opacity="0.5"></line>
+          <circle cx="300" cy="300" r="240" fill="none" stroke="#121b33" stroke-width="44"></circle>
+          <circle cx="300" cy="300" r="262" fill="none" stroke="#7FD1E8" stroke-width="2" stroke-opacity="0.6"></circle>
+          <circle cx="300" cy="300" r="218" fill="none" stroke="#7FD1E8" stroke-width="2" stroke-opacity="0.6"></circle>
+          <circle cx="300" cy="300" r="240" fill="none" stroke="#F2A541" stroke-width="9" stroke-dasharray="12 26"></circle>
+          <circle cx="300" cy="300" r="240" fill="none" stroke="#04060E" stroke-width="12" stroke-dasharray="2 160"></circle>
+          <rect x="272" y="30" width="56" height="64" rx="10" fill="#0E1630" stroke="#7FD1E8" stroke-width="3"></rect>
+          <rect x="272" y="506" width="56" height="64" rx="10" fill="#0E1630" stroke="#7FD1E8" stroke-width="3"></rect>
+          <rect x="30" y="272" width="64" height="56" rx="10" fill="#0E1630" stroke="#7FD1E8" stroke-width="3"></rect>
+          <rect x="506" y="272" width="64" height="56" rx="10" fill="#0E1630" stroke="#7FD1E8" stroke-width="3"></rect>
+          <rect x="286" y="48" width="28" height="10" rx="3" fill="#F2A541"></rect>
+          <rect x="286" y="542" width="28" height="10" rx="3" fill="#F2A541"></rect>
+          <rect x="48" y="286" width="10" height="28" rx="3" fill="#F2A541"></rect>
+          <rect x="542" y="286" width="10" height="28" rx="3" fill="#F2A541"></rect>
+          <rect x="150" y="284" width="86" height="32" rx="4" fill="#16264f" stroke="#7FD1E8" stroke-width="2" transform="rotate(45 300 300)"></rect>
+          <rect x="364" y="284" width="86" height="32" rx="4" fill="#16264f" stroke="#7FD1E8" stroke-width="2" transform="rotate(45 300 300)"></rect>
+          <rect x="150" y="284" width="86" height="32" rx="4" fill="#16264f" stroke="#7FD1E8" stroke-width="2" transform="rotate(-45 300 300)"></rect>
+          <rect x="364" y="284" width="86" height="32" rx="4" fill="#16264f" stroke="#7FD1E8" stroke-width="2" transform="rotate(-45 300 300)"></rect>
+          <circle cx="300" cy="300" r="64" fill="#0E1630" stroke="#7FD1E8" stroke-width="4"></circle>
+          <circle cx="300" cy="300" r="46" fill="none" stroke="#F2A541" stroke-width="6" stroke-dasharray="10 10"></circle>
+          <circle cx="300" cy="300" r="24" fill="#5fd0c4"></circle>
+          <circle cx="300" cy="300" r="24" fill="none" stroke="#E8ECF4" stroke-opacity="0.4" stroke-width="2"></circle>
+        </g>
+      </svg>
+    </div>
+
+    <header style="position: relative; z-index: 1">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+        <a href="#top" style="display: flex; align-items: center; gap: 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.22em; color: #E8ECF4; text-decoration: none">
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#f5b14c" stroke-width="3"></circle><circle cx="16" cy="16" r="4" fill="#5fd0c4"></circle></svg>
+          <span>MERIDIAN<span style="color: #F2A541">·</span>STATION</span>
+        </a>
+        <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 15px">
+          <a href="#about" style="color: #C3CBDB; text-decoration: none">About</a>
+          <a href="#latest" style="color: #C3CBDB; text-decoration: none">Latest</a>
+          <a href="#features" style="color: #C3CBDB; text-decoration: none">Features</a>
+          <a href="#roadmap" style="color: #C3CBDB; text-decoration: none">Roadmap</a>
+          <a href="#support" style="color: #C3CBDB; text-decoration: none">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <div style="position: relative; z-index: 1; flex: 1; display: flex; align-items: center">
+      <div style="max-width: 1200px; width: 100%; margin: 0 auto; padding: 40px 24px 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+        <span class="ms-rise" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: #E8ECF4; background: rgba(14,22,48,0.7); border: 1px solid #2A3658; border-radius: 999px; padding: 9px 16px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5EE29A"></span>Alpha v1.1 is live</span>
+        <h1 class="ms-rise2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(52px, 10vw, 132px); line-height: 0.9; letter-spacing: -0.03em">MERIDIAN<br><span style="color: transparent; -webkit-text-stroke: 2px #7FD1E8">STATION</span></h1>
+        <p class="ms-rise3" style="margin: 0; font-size: clamp(18px, 2vw, 22px); line-height: 1.55; color: #C3CBDB; max-width: 600px">A space station run by AI colonists who live their own lives. You're the Founder: you can't tell them what to do.</p>
+        <div class="ms-rise3" style="display: flex; flex-wrap: wrap; gap: 14px">
+          <!-- When the play link is ready, change this span to an <a href="PLAY LINK"> -->
+          <span aria-disabled="true" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 30px; border-radius: 999px; background: #F2A541; color: #04060E; font-weight: 700; font-size: 17px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="#04060E" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>Play link coming soon</span>
+          <a href="#beta" style="display: inline-flex; align-items: center; min-height: 56px; padding: 0 30px; border-radius: 999px; border: 1.5px solid #7FD1E8; background: rgba(4,6,14,0.5); color: #E8ECF4; font-weight: 600; font-size: 17px; text-decoration: none">Beta invites</a>
+        </div>
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #C3CBDB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7FD1E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>Alpha testing, by invitation. Free in your browser for invited testers.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" style="max-width: 1200px; margin: 0 auto; padding: 110px 24px; display: flex; flex-wrap: wrap; gap: 56px">
+    <div style="flex: 3 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <span style="font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #7FD1E8">What the sim is about</span>
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4.5vw, 52px); line-height: 1.05; letter-spacing: -0.01em">A handful of colonists and an empty hull. From there, it's up to them.</h2>
+      <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #C3CBDB">Every colonist has a name, an age, a personality and a life of their own. They grow up, train for careers, start businesses, make friends, date, marry and raise children who inherit a little of who their parents were. They work in the farms, the water plant and the workshops, and they spend their wages in the shops on Business Row.</p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #C3CBDB">The station grows when they decide it should. If they need more beds, seats at dinner, washrooms or food storage, they talk it over, save up and build new modules. Modules they no longer need come down. As the colony grows, singles save for cabins of their own and families move into homes together.</p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #C3CBDB">They also govern themselves. They elect a council, pass laws, form factions and hold elections. Power can corrupt: officials may take bribes or rig a vote, and a station that's unhappy enough might end up under a dictator. When tempers rise you'll see vandalism, riots and gangs running rackets. The colonists may answer with police, courts and a prison.</p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #C3CBDB">The station never stops. One real hour is one day on board, and life carries on while you're away. When you come back, you get a summary of what happened.</p>
+    </div>
+    <div style="flex: 2 1 320px; min-width: 0; background: rgba(14,22,48,0.85); border: 1px solid #2A3658; border-radius: 22px; padding: 34px; display: flex; flex-direction: column; gap: 16px; align-self: flex-start">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">You're the Founder, and your power is limited</span>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5">
+        <span style="display: flex; gap: 12px"><span style="color: #F2A541; font-weight: 700">→</span>Take a 2% levy from the station's earnings</span>
+        <span style="display: flex; gap: 12px"><span style="color: #F2A541; font-weight: 700">→</span>Fund the projects you'd like to see</span>
+        <span style="display: flex; gap: 12px"><span style="color: #F2A541; font-weight: 700">→</span>Run the Founder's Store and set its prices</span>
+        <span style="display: flex; gap: 12px"><span style="color: #F2A541; font-weight: 700">→</span>Talk with the colonists and suggest laws</span>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C3CBDB">But they vote, and they don't always agree.</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Random events keep everyone on their toes: comets, pirates, traders, pests and stowaways, some of which need your call.</p>
+    </div>
+  </section>
+
+  <!-- LATEST VERSION -->
+  <section id="latest" style="background: rgba(10,16,34,0.72); border-top: 1px solid #1E2A4A; border-bottom: 1px solid #1E2A4A">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 100px 24px; display: flex; flex-direction: column; gap: 36px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <span style="font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #7FD1E8">Latest version</span>
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4.5vw, 52px); line-height: 1.05">Alpha v1.1</h2>
+        </div>
+        <span style="font-size: 15px; color: #9AA6BF">Released 25 Nov 2026</span>
+      </div>
+      <p style="margin: 0; font-size: 18px; line-height: 1.7; color: #C3CBDB; max-width: 760px">The first big Alpha update makes life on the station harder, and more human. Here's what's new:</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; font-size: 16px">Gangs and corruption</span><span style="font-size: 14px; line-height: 1.5; color: #9AA6BF">Rackets, smuggling, bribes, rigged elections and scandals. Audit them as the Founder.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; font-size: 16px">Prison module</span><span style="font-size: 14px; line-height: 1.5; color: #9AA6BF">Four cells and sentences of 12 to 30 days.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; font-size: 16px">Mealtimes and food stores</span><span style="font-size: 14px; line-height: 1.5; color: #9AA6BF">Two sittings, a 32-seat Dining Hall, and anyone without a seat goes hungry. Food and water are stored by the day.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; font-size: 16px">Washrooms</span><span style="font-size: 14px; line-height: 1.5; color: #9AA6BF">A shared washroom module with its own routines and animations.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; font-size: 16px">Planned take-downs</span><span style="font-size: 14px; line-height: 1.5; color: #9AA6BF">The Founder or the council can take modules down for about half their materials back.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600; font-size: 16px">Higher stakes</span><span style="font-size: 14px; line-height: 1.5; color: #9AA6BF">Events, crime, riots and politics are all 10% more likely. Singles now save up for cabins of their own.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" style="max-width: 1200px; margin: 0 auto; padding: 110px 24px; display: flex; flex-direction: column; gap: 44px">
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 700px">
+      <span style="font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #7FD1E8">Sim features</span>
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4.5vw, 52px); line-height: 1.05">Everything a colony needs to go wrong.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 24px">
+      <div style="border-top: 2px solid #F2A541; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">AI colonists with real lives</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Personalities, careers, friendships, families and life goals.</p></div>
+      <div style="border-top: 2px solid #7FD1E8; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">A working economy</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Jobs, wages, shops, rent, a live market and trading.</p></div>
+      <div style="border-top: 2px solid #F2A541; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">A station they build themselves</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Farms, quarters, cabins, washrooms, dining halls, rest areas, a prison and more.</p></div>
+      <div style="border-top: 2px solid #7FD1E8; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">Self-government</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">A council, laws, elections, factions, and leaders who range from fair to corrupt.</p></div>
+      <div style="border-top: 2px solid #F2A541; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">Crime and order</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Theft, gangs, riots, police, courts and prison sentences.</p></div>
+      <div style="border-top: 2px solid #7FD1E8; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">Daily routines you can watch</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Meals at the table, showers, work shifts and evenings off, all shown live on the station map.</p></div>
+      <div style="border-top: 2px solid #F2A541; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">You’re the Founder</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Take your levy, fund projects, run your own store, play the arcade and talk to the colonists.</p></div>
+      <div style="border-top: 2px solid #7FD1E8; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">Random events</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">Dust storms, pirates, traders, baby booms, pests and more.</p></div>
+      <div style="border-top: 2px solid #F2A541; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">Always running</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">1 real hour is 1 station day, and the station keeps going while you’re away.</p></div>
+      <div style="border-top: 2px solid #7FD1E8; padding-top: 22px; display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px">Free in your browser</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA6BF">No download, and your station is saved on your device. Alpha testing is by invitation for now.</p></div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap" style="background: rgba(10,16,34,0.72); border-top: 1px solid #1E2A4A; border-bottom: 1px solid #1E2A4A">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 100px 24px; display: flex; flex-direction: column; gap: 44px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #7FD1E8">Roadmap</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4.5vw, 52px); line-height: 1.05">Where Meridian is heading</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px">
+        <div style="background: rgba(14,22,48,0.85); border: 1.5px solid #5EE29A; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #5EE29A; font-weight: 600"><span>Now</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">01</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Alpha testing</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">Invited testers play Alpha v1.1 and help shape what comes next.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #F2A541; font-weight: 600"><span>Next</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">02</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Growing AI</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">Colonists that keep learning and grow smarter with every generation.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #9AA6BF; font-weight: 600"><span>Planned</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">03</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Personalised art</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">Hand-made art replaces the placeholders across the station and its colonists.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #9AA6BF; font-weight: 600"><span>Planned</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">04</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">More modules</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">New rooms and facilities for the colonists to build and grow into.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #9AA6BF; font-weight: 600"><span>Planned</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">05</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Storyteller</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">The station's history told as a story: who rose, who fell and what changed.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #9AA6BF; font-weight: 600"><span>Planned</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">06</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Games</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">More games to play on the station.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1px solid #1E2A4A; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #9AA6BF; font-weight: 600"><span>Planned</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">07</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Animations</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">Watch colonists move around the station as they go about their day.</span></div>
+        <div style="background: rgba(14,22,48,0.85); border: 1.5px dashed #F2A541; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #F2A541; font-weight: 600"><span>Goal</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: 0">08</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Beta</span><span style="font-size: 15px; line-height: 1.6; color: #9AA6BF">The station opens to more Founders. <a href="#beta">Invites open soon</a>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BETA INVITE -->
+  <section id="beta" style="max-width: 760px; margin: 0 auto; padding: 110px 24px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+    <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4.5vw, 52px); line-height: 1.05">Become a Founder</h2>
+    <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #C3CBDB">Meridian Station is in Alpha testing, by invitation only. Beta invite requests open here soon.</p>
+    <!-- Sign-up needs somewhere to send addresses before it is switched on: remove "disabled" twice and add an action. -->
+    <form onsubmit="return false" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%">
+      <label for="beta-email" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Email address</label>
+      <input id="beta-email" type="email" disabled placeholder="you@example.com" style="flex: 1 1 280px; min-height: 56px; padding: 0 22px; border-radius: 999px; border: 1px solid #2A3658; background: #0A1022; color: #E8ECF4; font-size: 16px; font-family: inherit">
+      <button type="submit" disabled style="opacity: .55; min-height: 56px; padding: 0 30px; border-radius: 999px; border: 0; background: #F2A541; color: #04060E; font-weight: 700; font-size: 16px; font-family: inherit; cursor: default">Request a Beta invite</button>
+    </form>
+    <p style="margin: 0; font-size: 13px; color: #9AA6BF">Sign-ups aren't open yet. Please check back soon.</p>
+  </section>
+
+  <!-- SUPPORT / DONATIONS -->
+  <section id="support" style="max-width: 1200px; margin: 0 auto; padding: 0 24px 110px">
+    <div style="background: rgba(14,22,48,0.85); border: 1px solid #2A3658; border-radius: 24px; padding: 44px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px">
+      <div style="flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 3.2vw, 36px)">Support the station</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #C3CBDB">Meridian Station is made by one developer. Donations help pay for hosting and keep the updates coming.</p>
+      </div>
+      <a href="#support" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 28px; border-radius: 999px; border: 1.5px solid #F2A541; color: #E8ECF4; font-weight: 600; font-size: 16px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2A541" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Donate (coming soon)</a>
+    </div>
+  </section>
+
+  <!-- SUPPORTED BY -->
+  <section aria-label="Supported by Llogic Labs" style="border-top: 1px solid #1E2A4A; background: rgba(4,6,14,0.8)">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 22px; text-align: center">
+      <span style="font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #9AA6BF">Supported by</span>
+      <a href="../index.html#ventures" style="display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 22px; border-radius: 999px; border: 1px solid #1f3a2a; background: rgba(0,0,0,0.6); color: #FFFFFF; font-weight: 700; font-size: 18px; text-decoration: none">
+        <svg width="30" height="30" viewBox="0 0 200 200" role="img" aria-label="Llogic Labs logo"><line x1="100" y1="150" x2="100" y2="74" stroke="#00E676" stroke-width="12"></line><path d="M20 60 Q62 24 98 58 L68 86 Z" fill="#00E676"></path><path d="M180 60 Q138 24 102 58 L132 86 Z" fill="#39FF14"></path><circle cx="100" cy="160" r="30" fill="#39FF14"></circle></svg>
+        Llogic Labs
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>
+      </a>
+      <span style="font-size: 14px; color: #9AA6BF">Where great ideas grow.</span>
+    </div>
+  </section>
+
+  <footer style="border-top: 1px solid #1E2A4A; background: rgba(4,6,14,0.8)">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #9AA6BF">
+      <span style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#f5b14c" stroke-width="3"></circle><circle cx="16" cy="16" r="4" fill="#5fd0c4"></circle></svg>Meridian Station · Alpha v1.1</span>
+      <span style="display: flex; flex-wrap: wrap; gap: 20px"><a href="#roadmap">Roadmap</a><a href="#beta">Beta invites</a><a href="../meridian-station.html">Back to The Seed</a></span>
+    </div>
+  </footer>
+  </div>
+</div>
+<script>
+// Scatter the background stars. Same positions every visit.
+for (const field of document.querySelectorAll('[data-stars]')) {
+  const [count, seed, maxSize] = field.dataset.stars.split(',').map(Number);
+  let n = seed;
+  const rnd = () => (n = (n * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement('span'), size = (0.6 + rnd() * maxSize).toFixed(1) + 'px';
+    star.className = 'ms-star';
+    Object.assign(star.style, {width: size, height: size, left: rnd() * 100 + '%', top: rnd() * 100 + '%', animationDelay: rnd() * 4 + 's', animationDuration: 3 + rnd() * 4 + 's'});
+    field.append(star);
+  }
+}
+</script>
+</body>
+</html>
